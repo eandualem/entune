@@ -9,7 +9,7 @@
 // Analysis' speech-to-text index (artificialanalysis.ai/speech-to-text; speed excludes
 // upload), list price per hour of audio, and the free use each provider publishes.
 //
-// Qwen3-ASR is not in that benchmark, so it shows no accuracy or speed until measured here.
+// Qwen3-ASR is not in that benchmark, so it shows none; Entune's own measurement is in docs/guide.md.
 //
 // AssemblyAI's speed is Universal-3 Pro's: the index has no speed for 3.5 Pro yet.
 //

@@ -321,8 +321,21 @@ like Parakeet: the first Download installs its engine (Apple's MLX and the
 `mlx-audio` package, about 480 MB, Apple Silicon only) into the models folder,
 shared by both sizes and removed with the last of them. It gives no per-word
 timings or confidence, which guide the dictionary step (which words it may have
-misheard) and formatting (where the pauses were), so those have less to go on. Not yet measured against the other
-models here; compare it on your own recordings.
+misheard) and formatting (where the pauses were), so those have less to go on.
+
+Measured on an Apple Silicon Mac (M5) on 20 English dictations of 5 s to 3 min,
+each model already loaded, with word error rate against AssemblyAI's transcript
+of the same audio (fillers and punctuation removed):
+
+| Model | Median per clip | Realtime | Word error rate |
+|---|---|---|---|
+| Parakeet TDT 0.6B v3 | 0.67 s | 62× | 3.2% |
+| Qwen3-ASR 1.7B | 2.4 s | 17× | 3.1% |
+| Qwen3-ASR 0.6B | 1.1 s | 36× | 3.9% |
+
+On these clips Qwen3-ASR 1.7B matched Parakeet's accuracy at about a quarter
+of its speed (13 s for the 3-minute one). They are English only, so they say
+nothing about the other languages Qwen3-ASR recognises.
 
 ## History
 
