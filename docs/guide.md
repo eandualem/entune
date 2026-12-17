@@ -268,6 +268,7 @@ A speech model turns a recording into text. These are the ones Entune can use:
 | xAI Grok | grok-voice-transcribe-2.0 | synchronous speech-to-text endpoint |
 | Whisper.cpp (local) | Whisper large-v3-turbo, its compact build, small.en, base.en | speech recognition on this machine; no speech API key |
 | Parakeet (local) | parakeet-tdt-0.6b-v3 | NVIDIA's Parakeet on MLX, Apple Silicon only; engine installed by its Download button |
+| Qwen3-ASR (local) | qwen3-asr-1.7b, qwen3-asr-0.6b | Alibaba's open Qwen3-ASR on MLX, Apple Silicon only; engine installed by its Download button |
 
 Enter a provider's API key on the Models page (**Add key** on its row opens a field,
 and **Get a key** there opens its API key page in your browser) and its model appears in the
@@ -313,6 +314,15 @@ first, into Entune's models folder, then fetches the 2.5 GB of weights, and
 Remove deletes both. The model runs in a helper process inside that engine,
 loaded once. An engine you installed yourself with
 `uv tool install parakeet-mlx` is used when Entune has none of its own.
+
+**Qwen3-ASR** is Alibaba's open speech model (Apache-2.0), in two sizes: 1.7B
+(2.5 GB) and the faster 0.6B (1 GB), both recognising 30 languages. It works
+like Parakeet: the first Download installs its engine (Apple's MLX and the
+`mlx-audio` package, about 480 MB, Apple Silicon only) into the models folder,
+shared by both sizes and removed with the last of them. It gives no per-word
+timings or confidence, which guide the dictionary step (which words it may have
+misheard) and formatting (where the pauses were), so those have less to go on. Not yet measured against the other
+models here; compare it on your own recordings.
 
 ## History
 

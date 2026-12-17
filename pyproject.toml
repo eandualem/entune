@@ -74,7 +74,7 @@ mypy_path = "src"
 files = ["src/entune", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["sounddevice", "objc", "Quartz", "ApplicationServices", "AppKit", "AVFoundation", "Foundation", "WebKit", "PyObjCTools", "pystray.*", "webview.*", "qtpy.*", "PIL.*", "parakeet_mlx", "parakeet_mlx.*", "mlx.*", "librosa"]
+module = ["sounddevice", "objc", "Quartz", "ApplicationServices", "AppKit", "AVFoundation", "Foundation", "WebKit", "PyObjCTools", "pystray.*", "webview.*", "qtpy.*", "PIL.*", "parakeet_mlx", "parakeet_mlx.*", "mlx.*", "librosa", "mlx_audio.*", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -40,7 +40,8 @@ Two optional capabilities, without an adapter inheritance hierarchy:
   `warm(name)`, `unload(keep)`. A provider whose models are files on this
   machine, fetched with a button, no key. local/whisper.py (WhisperCpp,
   through pywhispercpp in-process) and local/parakeet.py (a helper process inside the
-  `parakeet-mlx` engine its download installs, Apple Silicon) implement it. `models`
+  `parakeet-mlx` engine its download installs, Apple Silicon) and local/qwen.py (the same
+  pattern with the `mlx-audio` engine, two Qwen3-ASR sizes) implement it. `models`
   lists only the downloaded ones.
 
 Shared cloud response helpers live in cloud/http.py. Local engines share
@@ -59,6 +60,13 @@ into the models folder before the weights, and a `uv tool install parakeet-mlx`
 is used when there is none. The packaged
 local/parakeet_helper.py is executed by that engine's Python and must
 remain a real script in both the wheel and desktop bundle.
+
+Qwen3-ASR ("qwen") is available on Apple Silicon macOS too. The first of its two
+sizes downloaded installs the pinned `mlx-audio` engine into the models folder,
+shared by both and removed with the last; the weights are mlx-community's 8-bit
+conversions, pinned to a revision. local/qwen_helper.py runs in that engine like
+Parakeet's helper, one size loaded at a time. Qwen3-ASR returns no word timings,
+and nothing (no context or hotwords) is sent to it beyond the audio.
 
 The contract, from AGENTS.md: audio in, either a transcript or the
 provider's error verbatim. `failure_from_response()` formats an HTTP error

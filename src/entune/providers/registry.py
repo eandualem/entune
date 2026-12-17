@@ -14,6 +14,7 @@ from entune.providers.cloud.soniox import Soniox
 from entune.providers.cloud.xai import XAI
 from entune.providers.contracts import Provider
 from entune.providers.local.parakeet import Parakeet
+from entune.providers.local.qwen import Qwen
 from entune.providers.local.whisper import WhisperCpp
 
 
@@ -42,7 +43,7 @@ def default_providers(models_dir: Path) -> list[Provider]:
         WhisperCpp(models_dir),
     ]
     if sys.platform == "darwin" and platform.machine() == "arm64":
-        providers.append(Parakeet(models_dir))
+        providers += [Parakeet(models_dir), Qwen(models_dir)]
     return providers
 
 

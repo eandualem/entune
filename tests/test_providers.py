@@ -16,6 +16,7 @@ from entune.providers.cloud.soniox import Soniox
 from entune.providers.cloud.xai import XAI
 from entune.providers.contracts import Clip, Failure, Transcript, Word
 from entune.providers.local import parakeet
+from entune.providers.local.qwen import CATALOGUE as QWEN_CATALOGUE
 from entune.providers.local.whisper import CATALOGUE
 from entune.providers.registry import default_providers, resolve_model
 from tests.conftest import mock_client
@@ -322,9 +323,10 @@ def test_adapters_close_owned_clients_but_leave_injected_clients_to_the_caller(
     from entune.providers.cloud.soniox import Soniox
     from entune.providers.cloud.xai import XAI
     from entune.providers.local.parakeet import Parakeet
+    from entune.providers.local.qwen import Qwen
     from entune.providers.local.whisper import WhisperCpp
 
-    Adapter = AssemblyAI | Groq | Soniox | ElevenLabs | XAI | WhisperCpp | Parakeet
+    Adapter = AssemblyAI | Groq | Soniox | ElevenLabs | XAI | WhisperCpp | Parakeet | Qwen
     owned: list[Adapter] = [
         AssemblyAI(),
         Groq(),
@@ -333,6 +335,7 @@ def test_adapters_close_owned_clients_but_leave_injected_clients_to_the_caller(
         XAI(),
         WhisperCpp(tmp_path),
         Parakeet(tmp_path),
+        Qwen(tmp_path),
     ]
     for provider in owned:
         provider.close()
@@ -346,6 +349,7 @@ def test_adapters_close_owned_clients_but_leave_injected_clients_to_the_caller(
             XAI(client),
             WhisperCpp(tmp_path, client=client),
             Parakeet(tmp_path, client=client),
+            Qwen(tmp_path, client=client),
         ]
         for provider in injected:
             provider.close()
@@ -359,4 +363,5 @@ def test_the_models_page_describes_every_speech_model() -> None:
     cloud = (AssemblyAI(), Groq(), Soniox(), ElevenLabs(), XAI())
     offered = {f"{p.id}/{model}" for p in cloud for model in p.models}
     offered |= {f"local/{spec.name}" for spec in CATALOGUE} | {f"parakeet/{parakeet.MODEL}"}
+    offered |= {f"qwen/{spec.name}" for spec in QWEN_CATALOGUE}
     assert described == offered
