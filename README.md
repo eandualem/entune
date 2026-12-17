@@ -6,6 +6,7 @@
 </h1>
 
 [![CI](https://github.com/eandualem/entune/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/eandualem/entune/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/entune)](https://pypi.org/project/entune/)
 
 **Your speech model. Your vocabulary. Corrections that consider the context.**
 
