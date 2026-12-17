@@ -115,6 +115,7 @@ class Qwen:
         self._helper: subprocess.Popen[str] | None = None
         self._loaded: str | None = None  # the model the helper holds
         self._lock = threading.RLock()
+        self._installing = threading.Lock()  # one engine install at a time
 
     @property
     def models(self) -> tuple[str, ...]:
@@ -155,10 +156,13 @@ class Qwen:
             folder.mkdir(parents=True, exist_ok=True)
             files = [(spec.url(file), folder / file) for file in (*COMMON_FILES, WEIGHTS)]
             prepare = None
-            if self.engine() is None and not self._installing():
-
+            if self.engine() is None:
+                # Both sizes may be downloading: one installs the engine, the other waits
+                # for it, and retries the install if that one failed.
                 def prepare(cancel: threading.Event) -> None:
-                    self._install(self.models_dir / ENGINE_DIR, cancel)
+                    with self._installing:
+                        if self.engine() is None:
+                            self._install(self.models_dir / ENGINE_DIR, cancel)
 
             size = spec.weights_bytes + COMMON_BYTES
             download = Download(self._client, files, size, prepare)
@@ -174,7 +178,7 @@ class Qwen:
             if self._loaded == name:
                 self._stop_helper()
             shutil.rmtree(self._dir(spec), ignore_errors=True)
-            if not any(self._dir(other).exists() for other in CATALOGUE) and not any(
+            if not any(self._ready(other) for other in CATALOGUE) and not any(
                 d.running for d in self._downloads.values()
             ):
                 self._stop_helper()
@@ -245,9 +249,6 @@ class Qwen:
             return self._engine if self._engine.exists() else None
         own = self.models_dir / ENGINE_DIR
         return own / "bin" / "python" if _installed(own) else None
-
-    def _installing(self) -> bool:
-        return any(d.running and d.preparing for d in self._downloads.values())
 
     def _ensure_loaded(self, spec: ModelSpec) -> dict[str, Any]:
         with self._lock:

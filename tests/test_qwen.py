@@ -96,6 +96,40 @@ def test_both_sizes_share_one_engine_and_it_goes_with_the_last_of_them(tmp_path:
     assert not (tmp_path / ENGINE_DIR).exists() and qwen.models == ()
 
 
+def test_the_other_sizes_download_waits_for_the_engine_and_retries_a_failed_install(
+    tmp_path: Path,
+) -> None:
+    installs: list[Path] = []
+    release = threading.Event()
+
+    def install(engine: Path, cancel: threading.Event) -> None:
+        installs.append(engine)
+        if len(installs) == 1:
+            release.wait(3)  # the other size's download starts meanwhile
+            raise OSError("Could not install Qwen3-ASR's engine: network down")
+        fake_install(engine, cancel)
+
+    qwen = Qwen(
+        tmp_path, client=mock_client(lambda r: httpx.Response(200, content=b"x")), install=install
+    )
+    qwen.download(SMALL)
+    wait_until(lambda: installs)
+    qwen.download(LARGE)
+    release.set()
+    wait_until(lambda: state(qwen, LARGE) == "ready")
+    assert state(qwen, SMALL) == "error" and len(installs) == 2
+
+
+def test_the_engine_goes_with_the_last_ready_size_whatever_a_failed_one_left(
+    tmp_path: Path,
+) -> None:
+    downloaded(tmp_path, SMALL)
+    fake_install(tmp_path / ENGINE_DIR, threading.Event())
+    (tmp_path / LARGE).mkdir()  # a download of the other size that failed partway
+    Qwen(tmp_path).remove(SMALL)
+    assert not (tmp_path / ENGINE_DIR).exists()
+
+
 def test_an_engine_of_another_version_is_not_installed(tmp_path: Path) -> None:
     downloaded(tmp_path, SMALL)
     fake_install(tmp_path / ENGINE_DIR, threading.Event())
