@@ -141,14 +141,9 @@ Out of scope for now: streaming endpoints, generative cleanup or rewriting passe
 multi-user, authentication, cloud storage, platforms other than macOS, Windows
 and Linux. Simplicity is a requirement, not a preference.
 
-## Where the work stands
+## Local continuity
 
-The current state, what was verified, the open decisions and the next
-steps live in the agent memory at `.backbone/memory/` in the main checkout:
-ignored by Git, shared by every CLI, never tracked. `scratchpad.md` there is
-the compact active state, refreshed at every handoff; the other files are
-learnings and gotchas, `index.md` lists them, and `handoff-archive/` holds
-the retired `docs/handoff.md`. Read `scratchpad.md` after this file at a
-fresh start; from a task worktree under `.backbone/worktrees/`, the path is
-the main checkout's. Private continuity, personal instructions and session
-history go there, never into tracked files. Not public yet.
+Read `.agent-interface/memory/scratchpad.md` (and `index.md` for learnings/gotchas)
+at startup, using the primary checkout's `.agent-interface/memory/` when working
+from a task worktree under `.backbone/worktrees/`. (`handoff-archive/` holds the
+retired `docs/handoff.md`.) Not public yet.
