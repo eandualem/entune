@@ -9,6 +9,8 @@
 // Analysis' speech-to-text index (artificialanalysis.ai/speech-to-text; speed excludes
 // upload), list price per hour of audio, and the free use each provider publishes.
 //
+// Qwen3-ASR is not in that benchmark, so it shows none; Entune's own measurement is in docs/guide.md.
+//
 // AssemblyAI's speed is Universal-3 Pro's: the index has no speed for 3.5 Pro yet.
 //
 // Keyed by `provider/model`. `dot` is the chart label, `place` moves it off a neighbour.
@@ -16,6 +18,8 @@ export const CHECKED = "2026-10-09";
 
 export const FACTS = {
   "parakeet/parakeet-tdt-0.6b-v3": { name: "Parakeet TDT 0.6B v3", dot: "Parakeet v3", place: "below", sub: "English and 24 more · Apple Silicon", wer: 4.83, speed: 25.06, verdict: "Recommended" },
+  "qwen/qwen3-asr-1.7b": { name: "Qwen3-ASR 1.7B", dot: "Qwen 1.7B", sub: "30 languages · Apple Silicon" },
+  "qwen/qwen3-asr-0.6b": { name: "Qwen3-ASR 0.6B", dot: "Qwen 0.6B", sub: "30 languages · Apple Silicon" },
   "local/large-v3-turbo": { name: "Whisper large-v3-turbo", dot: "Whisper turbo", place: "above", sub: "All languages", wer: 4.38, speed: 3.09, verdict: "Most accurate" },
   "local/large-v3-turbo-q5_0": { name: "Whisper large-v3-turbo, compact", dot: "turbo compact", sub: "A third the size", wer: 4.5, estimated: true, speed: 3.8 },
   "local/small.en": { name: "Whisper small, English", dot: "Whisper small", sub: "English", wer: 6.14, speed: 12.47 },

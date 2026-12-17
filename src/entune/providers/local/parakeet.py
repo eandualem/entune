@@ -50,19 +50,24 @@ def _installed(engine: Path) -> bool:
     return marker.exists() and marker.read_text().split() == list(ENGINE) and python.exists()
 
 
-def install_engine(engine: Path, cancel: threading.Event) -> None:
-    """Install ENGINE into a new environment at `engine` with uv, from Entune's own
+def install_engine(
+    engine: Path,
+    cancel: threading.Event,
+    packages: tuple[str, ...] = ENGINE,
+    what: str = "Parakeet's engine",
+) -> None:
+    """Install `packages` into a new environment at `engine` with uv, from Entune's own
     Python (a packaged app has none; uv provides one). It counts as installed only once
     complete; a failed or cancelled install leaves nothing behind."""
     uv = _uv()
     if uv is None:
-        raise OSError("Installing Parakeet's engine needs uv, which installs Entune")
+        raise OSError(f"Installing {what} needs uv, which installs Entune")
     shutil.rmtree(engine, ignore_errors=True)
     # A packaged app's executable is not a Python; uv then provides one.
     python = "3.12" if getattr(sys, "frozen", False) else sys.executable
     steps = (
         [uv, "venv", "--quiet", "--python", python, str(engine)],
-        [uv, "pip", "install", "--quiet", "--python", str(engine / "bin" / "python"), *ENGINE],
+        [uv, "pip", "install", "--quiet", "--python", str(engine / "bin" / "python"), *packages],
     )
     try:
         for step in steps:
@@ -81,8 +86,8 @@ def install_engine(engine: Path, cancel: threading.Event) -> None:
                         raise OSError("Cancelled") from None
             if process.returncode:
                 detail = (err.strip().splitlines() or [f"exit status {process.returncode}"])[-1]
-                raise OSError(f"Could not install Parakeet's engine: {detail}")
-        (engine / INSTALLED).write_text(" ".join(ENGINE) + "\n")
+                raise OSError(f"Could not install {what}: {detail}")
+        (engine / INSTALLED).write_text(" ".join(packages) + "\n")
     except BaseException:
         shutil.rmtree(engine, ignore_errors=True)
         raise

@@ -16,7 +16,8 @@ For Parakeet, open **Models**, download `parakeet-tdt-0.6b-v3`, and select it. T
 first download installs its engine (about 480 MB) before the weights (about
 2.5 GB). Whisper.cpp models can
 be downloaded directly from the same page. Local engines occupy memory while
-selected. Parakeet requires Apple Silicon.
+selected. Parakeet requires Apple Silicon, as does Qwen3-ASR, which is installed
+the same way from **Models**.
 
 For AssemblyAI or another cloud provider, enter its key on the Models page and
 choose the model. Entune currently supports AssemblyAI `universal-3-5-pro`,

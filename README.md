@@ -179,7 +179,8 @@ Entune separates three jobs, so you can choose each independently:
 | Build your dictionary | **GPT-6 Astra**, high effort, on a ChatGPT plan or an API key | When you request suggestions |
 | Choose dictionary replacements and formatting | **Jev** for the fewest wrong changes; **Perplexity** for the most correct ones; **OpenAI's Decisions API**; **Laya** for local processing | After transcription, when enabled |
 
-Speech options also include Groq, Soniox, ElevenLabs, xAI and local Whisper.cpp.
+Speech options also include Groq, Soniox, ElevenLabs, xAI, and local Whisper.cpp and
+Qwen3-ASR.
 Cloud services use your own provider accounts and keys; Entune does not sell
 inference credits.
 
