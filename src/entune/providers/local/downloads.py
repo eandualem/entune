@@ -43,9 +43,13 @@ class Download:
     def start(self) -> None:
         self._thread.start()
 
+    def cancel(self) -> None:
+        """Stop at the next network boundary, without waiting for it."""
+        self._cancel.set()
+
     def close(self) -> None:
         """Keep resumable bytes, stop at the next network boundary and own the join."""
-        self._cancel.set()
+        self.cancel()
         self._thread.join()
 
     def _run(self) -> None:

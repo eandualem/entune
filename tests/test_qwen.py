@@ -116,8 +116,30 @@ def test_the_other_sizes_download_waits_for_the_engine_and_retries_a_failed_inst
     wait_until(lambda: installs)
     qwen.download(LARGE)
     release.set()
-    wait_until(lambda: state(qwen, LARGE) == "ready")
-    assert state(qwen, SMALL) == "error" and len(installs) == 2
+    wait_until(lambda: state(qwen, LARGE) == "ready" and state(qwen, SMALL) == "error")
+    assert len(installs) == 2
+
+
+def test_a_download_waiting_for_the_engine_can_be_cancelled(tmp_path: Path) -> None:
+    installs: list[Path] = []
+    release = threading.Event()
+
+    def install(engine: Path, cancel: threading.Event) -> None:
+        installs.append(engine)
+        release.wait(3)
+        raise OSError("Could not install Qwen3-ASR's engine: network down")
+
+    qwen = Qwen(tmp_path, client=mock_client(lambda r: httpx.Response(200)), install=install)
+    qwen.download(SMALL)
+    wait_until(lambda: installs)
+    qwen.download(LARGE)
+    started = time.monotonic()
+    qwen.remove(LARGE)  # returns without waiting for the other size's install
+    assert time.monotonic() - started < 1
+    release.set()
+    wait_until(lambda: state(qwen, SMALL) == "error")
+    assert len(installs) == 1  # the cancelled one did not try the install again
+    qwen.close()
 
 
 def test_the_engine_goes_with_the_last_ready_size_whatever_a_failed_one_left(

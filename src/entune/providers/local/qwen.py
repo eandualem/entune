@@ -160,9 +160,16 @@ class Qwen:
                 # Both sizes may be downloading: one installs the engine, the other waits
                 # for it, and retries the install if that one failed.
                 def prepare(cancel: threading.Event) -> None:
-                    with self._installing:
+                    while not self._installing.acquire(timeout=0.1):
+                        if cancel.is_set():  # Cancel works while waiting, too
+                            raise OSError("Cancelled")
+                    try:
+                        if cancel.is_set():
+                            raise OSError("Cancelled")
                         if self.engine() is None:
                             self._install(self.models_dir / ENGINE_DIR, cancel)
+                    finally:
+                        self._installing.release()
 
             size = spec.weights_bytes + COMMON_BYTES
             download = Download(self._client, files, size, prepare)
@@ -185,6 +192,9 @@ class Qwen:
                 shutil.rmtree(self.models_dir / ENGINE_DIR, ignore_errors=True)
 
     def close(self) -> None:
+        # Every download is told first: one may be waiting for another's engine install.
+        for download in self._downloads.values():
+            download.cancel()
         for download in self._downloads.values():
             download.close()
         try:
