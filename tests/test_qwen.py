@@ -196,6 +196,37 @@ def test_a_transcript_is_the_helpers_text_and_choosing_the_other_size_reloads(
 
 
 @posix_helper
+@pytest.mark.parametrize(
+    ("helper", "error"),
+    [
+        ("import time; time.sleep(10)", "did not answer within"),
+        ("import sys\nfor _ in sys.stdin: print('[]', flush=True)", "invalid helper answer"),
+    ],
+)
+def test_a_silent_or_garbled_helper_is_a_failure_and_its_process_goes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, helper: str, error: str
+) -> None:
+    from entune.providers.local import qwen as module
+
+    downloaded(tmp_path, SMALL)
+    qwen = Qwen(tmp_path, engine=Path(sys.executable))
+    spawned: list[subprocess.Popen[str]] = []
+
+    def spawn() -> subprocess.Popen[str]:
+        process = subprocess.Popen(
+            [sys.executable, "-c", helper], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+        )
+        spawned.append(process)
+        return process
+
+    monkeypatch.setattr(qwen, "_spawn", spawn)
+    monkeypatch.setattr(module, "HELPER_TIMEOUT_SECONDS", 0.2)
+    result = qwen.transcribe(Clip(wav_bytes(b"\x00\x00" * 16_000), "audio/wav"), SMALL, "")
+    assert isinstance(result, Failure) and error in result.error
+    assert spawned[0].poll() is not None and qwen._helper is None
+
+
+@posix_helper
 def test_the_helper_answers_over_the_pipe_and_reports_a_missing_engine(tmp_path: Path) -> None:
     # This interpreter has no mlx_audio: the helper starts, answers the load with an
     # error, and the provider turns it into a Failure instead of hanging or raising.
